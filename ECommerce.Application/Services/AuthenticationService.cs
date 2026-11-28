@@ -12,10 +12,12 @@ namespace ECommerce.Application.Services
     public class AuthenticationService : IAuthenticationService
     {
         private readonly IIdentityService identityService;
+        private readonly ITokenService tokenService;
 
-        public AuthenticationService(IIdentityService identityService)
+        public AuthenticationService(IIdentityService identityService , ITokenService tokenService)
         {
             this.identityService = identityService;
+            this.tokenService = tokenService;
         }
 
         public async Task<Result<UserDto>> LoginAsync(LoginDto loginDto, CancellationToken ct = default)
@@ -29,12 +31,13 @@ namespace ECommerce.Application.Services
             if(!passwordResult.IsSuccess) return Result<UserDto>.Fail(passwordResult.Errors);
             if(!passwordResult.data) return Result<UserDto>.Fail(Error.Unauthorized("Invalid Email or Password"));
 
-
+            var roleResult = await identityService.GetUserRolesAsync(userResult.data.Email);
+            var token = tokenService.CreateToken(userResult.data.Id, userResult.data.Email, userResult.data.DisplayName, roleResult.data);
             return Result<UserDto>.Ok(new UserDto()
             {
                 Email = loginDto.Email,
                 DisplayName = userResult.data.DisplayName,
-                Token = "Token"
+                Token = token
             });
 
         }
@@ -45,12 +48,14 @@ namespace ECommerce.Application.Services
             if (!userResult.IsSuccess) return Result<UserDto>.Fail(userResult.Errors);
 
 
+            var roleResult = await identityService.GetUserRolesAsync(userResult.data.Email);
+            var token = tokenService.CreateToken(userResult.data.Id, userResult.data.Email, userResult.data.DisplayName, roleResult.data);
             var user = userResult.data;
             return Result<UserDto>.Ok(new UserDto
             {
                 Email = user.Email,
                 DisplayName = user.DisplayName,
-                Token = "Token"
+                Token = token
 
             });
         }

@@ -6,6 +6,7 @@ using ECommerce.Infrastructure.Data;
 using ECommerce.Infrastructure.Identity.Data;
 using ECommerce.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity;
+using static ECommerce.Infrastructure.Service.TokenService;
 
 namespace ECommerce.API
 {
@@ -18,7 +19,7 @@ namespace ECommerce.API
             // Add services to the container.
 
             builder.Services.AddControllers();
-            builder.Services.AddInfrastructureServices(builder.Configuration);
+            builder.Services.AddInfrastructureServices(builder.Configuration, builder.Configuration.GetSection("JWT").Get<JWTSettings>());
             builder.Services.AddApplicationServices();
 
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

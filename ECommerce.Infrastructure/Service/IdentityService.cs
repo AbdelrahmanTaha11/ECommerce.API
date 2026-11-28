@@ -63,5 +63,14 @@ namespace ECommerce.Infrastructure.Service
 
 
         }
+
+        public async Task<Result<IReadOnlyList<string>>> GetUserRolesAsync(string email, CancellationToken ct = default)
+        {
+            var user =await userManager.FindByEmailAsync(email);
+            if(user==null)
+                return Result<IReadOnlyList<string>>.Fail(Error.NotFount("User Not Found", $"User With Email {email} is Not Found"));
+            var roles = await userManager.GetRolesAsync(user);
+            return Result<IReadOnlyList<string>>.Ok(roles.ToList());
+        }
     }
 }
