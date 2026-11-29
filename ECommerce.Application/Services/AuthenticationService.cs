@@ -20,6 +20,31 @@ namespace ECommerce.Application.Services
             this.tokenService = tokenService;
         }
 
+        public Task<Result<bool>> CheckEmailExistsAsync(string email, CancellationToken ct = default)
+        {
+            return identityService.EmailExistsAsync(email, ct);
+        }
+
+        public async Task<Result<UserDto>> GetCurrentUserAsync(string email)
+        {
+            var userResult = await identityService.FindUserByEmailAsync(email);
+            var user = userResult.data;
+            var roles = await identityService.GetUserRolesAsync(userResult.data.Email);
+            var token = tokenService.CreateToken(user.Id, user.Email, user.UserName,roles.data);
+            return Result<UserDto>.Ok(new UserDto
+            {
+               
+                Email = user.Email,
+                DisplayName = user.DisplayName,
+                Token = token
+            });
+        }
+
+        public async Task<Result<AddressDto>> GetUserAddressAsync(string email)
+        {
+            return await identityService.GetUserAddressByEmailAsync(email);
+        }
+
         public async Task<Result<UserDto>> LoginAsync(LoginDto loginDto, CancellationToken ct = default)
         {
             //Get User By Email
@@ -58,6 +83,11 @@ namespace ECommerce.Application.Services
                 Token = token
 
             });
+        }
+
+        public async Task<Result<AddressDto>> UpSertUserAddressAsync(string email, AddressDto address)
+        {
+            return await identityService.UpdateOrInsertUserAddressAsync(email , address);
         }
     }
 }

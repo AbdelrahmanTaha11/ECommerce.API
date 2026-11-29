@@ -24,7 +24,7 @@ namespace ECommerce.Infrastructure
 {
     public static class InfrastructureServiceRegister
     {
-        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration , JWTSettings jwtSettings)
+        public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration )
         {
             services.AddDbContext<StoreDbContext>(options =>
             {
@@ -57,9 +57,10 @@ namespace ECommerce.Infrastructure
 
             services.AddScoped<IIdentityService, IdentityService>();
 
+            services.Configure<JWTSettings>(configuration.GetSection("JWT"));
             services.AddScoped<ITokenService, TokenService>();
 
-            var jwtSetting = configuration.GetSection("JWT").Get<JWTSettings>() ?? throw new InvalidOperationException("JWT settings not found");
+            var jwtSetting= configuration.GetSection("JWT").Get<JWTSettings>() ?? throw new InvalidOperationException("JWT settings not found");
 
             services.AddAuthentication(opt =>
             {
@@ -71,13 +72,13 @@ namespace ECommerce.Infrastructure
                 opt.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateIssuer = true,
-                    ValidIssuer = jwtSettings.Issuer,
+                    ValidIssuer = jwtSetting.Issuer,
                     ValidateAudience = true,
-                    ValidAudience = jwtSettings.Audience,
+                    ValidAudience = jwtSetting.Audience,
                     ValidateLifetime = true,
                     RequireExpirationTime = true,
                     ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecurityKey)),
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSetting.SecurityKey)),
                     ClockSkew = TimeSpan.FromMinutes(5)
 
 

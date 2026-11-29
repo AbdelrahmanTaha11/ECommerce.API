@@ -12,6 +12,11 @@ namespace ECommerce.Application.Contracts
     {
         Task<Result<UserDto>> LoginAsync(LoginDto loginDto, CancellationToken ct = default);
         Task<Result<UserDto>> RegisterAsync(RegisterDto RegisterDto, CancellationToken ct = default);
+        Task<Result<bool>> CheckEmailExistsAsync(string email, CancellationToken ct = default);
+        Task<Result<UserDto>> GetCurrentUserAsync(string email);
+        Task<Result<AddressDto>> GetUserAddressAsync(string email);
+        Task<Result<AddressDto>> UpSertUserAddressAsync(string email, AddressDto address);
+
 
     }
 }
