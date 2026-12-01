@@ -24,6 +24,9 @@ namespace ECommerce.Application.Common
 
         public static Result Fail(IReadOnlyList<Error> errors) => new(false, errors);
 
+        // تحويل ضمني من Result إلى bool
+        public static implicit operator bool(Result result) => result.IsSuccess;
+
     }
 
     public class Result<TValue> : Result
@@ -32,7 +35,7 @@ namespace ECommerce.Application.Common
 
         public TValue data => IsSuccess ? _value : throw new InvalidOperationException("Falid To Get Data !");
 
-        private Result(TValue value) : base(true , Array.Empty<Error>())
+        private Result(TValue value) : base(true, Array.Empty<Error>())
         {
             _value = value!;
 
@@ -44,7 +47,7 @@ namespace ECommerce.Application.Common
 
         }
 
-        private Result(IReadOnlyList<Error>errors):base(false , errors)
+        private Result(IReadOnlyList<Error> errors) : base(false, errors)
         {
 
             _value = default!;
@@ -57,7 +60,14 @@ namespace ECommerce.Application.Common
 
         public static Result<TValue> Fail(IReadOnlyList<Error> errors) => new Result<TValue>(errors);
 
+       
+        public static implicit operator Result<TValue>(TValue value) => Ok(value);
 
+      
+        public static implicit operator Result<TValue>(Error error) => Fail(error);
+
+       
+        public static implicit operator Result<TValue>(List<Error> errors) => Fail(errors);
 
     }
 

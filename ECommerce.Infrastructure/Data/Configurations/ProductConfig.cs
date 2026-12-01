@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ECommerce.Infrastructure.Data
+namespace ECommerce.Infrastructure.Data.Configurations
 {
     public class ProductConfig : IEntityTypeConfiguration<Products>
     {
