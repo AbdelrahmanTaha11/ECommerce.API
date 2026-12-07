@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ECommerce.Application.Specification
+namespace ECommerce.Application.Specification.Order
 {
-    public class OrderSpecification : BaseSpecification<Order, Guid>
+    public class OrderSpecification : BaseSpecification<Domain.Entities.Orders.Order, Guid>
     {
         public OrderSpecification(string email)
             : base(o => o.BuyerEmail == email)

@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using ECommerce.Infrastructure.Specification;
+using ECommerce.Application.Specification.Product;
 
 namespace ECommerce.Application.Services
 {
@@ -44,8 +44,7 @@ namespace ECommerce.Application.Services
 
 
 
-            return Result<PaginatedResult<ProductDto>>.Ok(new PaginatedResult<ProductDto>(queryParams.PageIndex, queryParams.PageSize, products.Count, data));
-
+            return Result<PaginatedResult<ProductDto>>.Ok(result);
         }
 
         public async Task<Result<IReadOnlyList<TypeDto>>> GetAllTypesAsync(CancellationToken ct = default)

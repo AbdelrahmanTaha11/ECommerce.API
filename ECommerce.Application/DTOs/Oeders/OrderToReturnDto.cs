@@ -15,8 +15,8 @@ namespace ECommerce.Application.DTOs.Oeders
         public OrderAddress ShipToAddress { get; set; } = default!;
         public string DeliveryMethod { get; set; } = default!;
         public decimal DeliveryMethodCost { get; set; } 
-
         public OrderStatus Status { get; set; } = default!;
+
         public decimal Total { get; set; } 
         public decimal SupTotal { get; set; }
 

@@ -4,6 +4,7 @@ using ECommerce.Infrastructure.Data;
 using ECommerce.Infrastructure.Data.Seeding;
 using ECommerce.Infrastructure.Identity.Data;
 using ECommerce.Infrastructure.Identity.Entities;
+using ECommerce.Infrastructure.Payment;
 using ECommerce.Infrastructure.Repositories;
 using ECommerce.Infrastructure.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -59,6 +60,8 @@ namespace ECommerce.Infrastructure
 
             services.Configure<JWTSettings>(configuration.GetSection("JWT"));
             services.AddScoped<ITokenService, TokenService>();
+            services.AddSingleton<IPaymentGetWay, StripePaymentGeteway>();
+
 
             var jwtSetting= configuration.GetSection("JWT").Get<JWTSettings>() ?? throw new InvalidOperationException("JWT settings not found");
 

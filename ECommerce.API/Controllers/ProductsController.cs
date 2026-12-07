@@ -30,7 +30,7 @@ namespace ECommerce.API.Controllers
 
 
         // GET: api/Products/5 ===> Get Product By Id
-        [Authorize]
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductDto?>> GetProductById(int id, CancellationToken ct)
         {

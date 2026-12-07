@@ -3,6 +3,8 @@ using ECommerce.Application.Common;
 using ECommerce.Application.Contracts;
 using ECommerce.Application.DTOs.Oeders;
 using ECommerce.Application.Specification;
+using ECommerce.Application.Specification.Order;
+using ECommerce.Application.Specification.Product;
 using ECommerce.Domain.Contracts;
 using ECommerce.Domain.Entities.Orders;
 using ECommerce.Domain.Entities.Products;
@@ -32,7 +34,19 @@ namespace ECommerce.Application.Services
             if (basket == null) return Error.NotFount("Basket Not Found", $"Basket With Id {orderDto.BasketId} Is Not Found");
             if (basket.Items.Count == 0) return Error.Validation("Basket Is Empty", $"Cnnot Create Order With Basket {orderDto.BasketId}");
 
-            var orderItems = new List<OrderItem>(basket.Items.Count);
+            ArgumentNullException.ThrowIfNull(basket.PaymentIntentId);
+
+            var _orderRepo = unitOfWork.GenericRepostiory<Order, Guid>();
+
+
+           var existingOrders  = await _orderRepo.GetByIdAsync(new OrderWithPaymentIntentSpecification(basket.PaymentIntentId));
+
+            if (existingOrders is not null) _orderRepo.Remove(existingOrders);
+           
+
+
+
+            var orderItems = new List<OrderItem>(basket.Items.Count);   
             var productIds = basket.Items.Select(b => b.Id).ToHashSet();
 
             var products = (await unitOfWork.GenericRepostiory<Products, int>().
@@ -67,9 +81,9 @@ namespace ECommerce.Application.Services
 
             var supTotal = orderItems.Sum(x => x.Quantity * x.Price);
 
-            var order = new Order(email, orderAddress, orderItems, deliveryMethod.Id, supTotal);
+            var order = new Order(email, orderAddress, orderItems, deliveryMethod.Id, supTotal , basket.PaymentIntentId);
 
-            unitOfWork.GenericRepostiory<Order, Guid>().Add(order);
+            _orderRepo.Add(order);
 
             var result = await unitOfWork.SaveChangesAsync();
 
@@ -87,6 +101,8 @@ namespace ECommerce.Application.Services
 
         }
 
+
+
         public async Task<Result<IReadOnlyList<DeliveryMethodDto>>> GetDeliveryMethodsAsync(CancellationToken ct = default)
         {
             var deliveryMethods = await unitOfWork.GenericRepostiory<DeliveryMethod, int>().GetAllAsync();
@@ -102,7 +118,7 @@ namespace ECommerce.Application.Services
 
         public async Task<Result<OrderToReturnDto>> GetOrderByIdAndEmailForUserAsync(Guid id, string email, CancellationToken ct = default)
         {
-            var order = await unitOfWork.GenericRepostiory<Order, Guid>().GetByIdAsync(new OrderSpecification(id, email), ct);
+            var order = await unitOfWork.GenericRepostiory<Order, Guid>().GetByIdAsync(new OrderSpecification(id, email));
             if (order != null)
             {
                 return Result<OrderToReturnDto>.Ok(mapper.Map<OrderToReturnDto>(order));

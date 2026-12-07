@@ -20,9 +20,9 @@ namespace ECommerce.Application.Profiles
                 .ForMember(dest => dest.DeliveryMethodCost , opt=>opt.MapFrom(src=>src.DeliveryMethod.Price));
 
             CreateMap<OrderItem, OrderItemDto>()
-                .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Product.ProductId))
-                .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName));
-                //.ForMember(dest => dest.PictureUrl, opt => opt.MapFrom(src => src.Product.PictureUrl));
+     .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Product.ProductId))
+     .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName))
+     .ForMember(dest => dest.PictureUrl, opt => opt.MapFrom(src => src.Product.PictureUrl));
 
             CreateMap<DeliveryMethod, DeliveryMethodDto>()
                 .ForMember(dest => dest.Cost, opt => opt.MapFrom(src => src.Price));

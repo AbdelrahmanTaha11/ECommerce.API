@@ -1,11 +1,8 @@
-
 using ECommerce.API.Extensions;
 using ECommerce.Application;
+using ECommerce.Application.Common;
 using ECommerce.Infrastructure;
-using ECommerce.Infrastructure.Data;
-using ECommerce.Infrastructure.Identity.Data;
-using ECommerce.Infrastructure.Identity.Entities;
-using Microsoft.AspNetCore.Identity;
+using System.Text.Json.Serialization;
 
 namespace ECommerce.API
 {
@@ -15,19 +12,22 @@ namespace ECommerce.API
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            builder.Services.AddControllers()
+                .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-            builder.Services.AddControllers();
-            builder.Services.AddInfrastructureServices(builder.Configuration); builder.Services.AddApplicationServices();
+            builder.Services.AddInfrastructureServices(builder.Configuration);
+            builder.Services.AddApplicationServices();
+            builder.Services.Configure<PaymentGeteWaySettings>(builder.Configuration.GetSection("Stripe"));
 
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
+                policy.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
             await app.SeedAndMigrateAsync();
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -35,12 +35,12 @@ namespace ECommerce.API
             }
 
             app.UseHttpsRedirection();
+            app.UseStaticFiles();
+            app.UseCors("Angular");
             app.UseAuthentication();
             app.UseAuthorization();
 
-
             app.MapControllers();
-
             app.Run();
         }
     }

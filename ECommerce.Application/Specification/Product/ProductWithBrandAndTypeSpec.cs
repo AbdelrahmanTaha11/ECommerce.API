@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ECommerce.Infrastructure.Specification
+namespace ECommerce.Application.Specification.Product
 {
     public class ProductWithBrandAndTypeSpec : BaseSpecification<Products, int>
     {

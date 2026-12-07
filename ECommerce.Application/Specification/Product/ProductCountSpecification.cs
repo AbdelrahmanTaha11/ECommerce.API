@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ECommerce.Application.Specification
+namespace ECommerce.Application.Specification.Product
 {
     public class ProductCountSpecification : BaseSpecification<Products, int>
     {
